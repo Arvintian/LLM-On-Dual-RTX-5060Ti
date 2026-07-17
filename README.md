@@ -1,7 +1,7 @@
 ## 1. Core Hardware Configuration: Precise Matching of VRAM and PCIe Bandwidth
 
 | Component | Model | Notes |
-|------|------|------------|------|
+|:------|------:|------------:|
 | **Motherboard** | MSI MPG Z690 CARBON WIFI | **Critical**: Supports two PCIe 5.0 x8 channels, perfectly matching two GPUs |
 | **CPU** | Intel i5-12600KF | Cheap and sufficient |
 | **Memory** | DDR5 32GB | Recommended upgrade to 64GB; testing shows 32GB is just enough to load a 35B model |
