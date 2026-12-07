@@ -26,6 +26,7 @@ llm-benchy --tg 256 --runs 2 \
 |:------|:------|:------|
 | [Qwen3.6-35B-A3B-NVFP4 / Qwen3.6-27B-NVFP4](Qwen3.6.md) | vLLM | NVFP4 quantization, 100k+ context, ~100-112 tok/s (35B-A3B) / ~40 tok/s (27B) |
 | [Qwen3.8-27B-UD-Q4_K_M](Qwen3.8.md) | llama.cpp | GGUF Q4_K_M quantization, 160k context, ~70 tok/s |
+| [Qwen4-35B-A3B-UD-Q4_K_M](Qwen4.md) | llama.cpp | GGUF Q4_K_M quantization, 160k context, ~76-96 tok/s, ~29GB VRAM |
 
 ## Summary
 
