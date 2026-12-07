@@ -6,13 +6,17 @@
 
 ## Deployment Commands
 
+### With MTP Speculative Decoding + q8_0 KV Cache (Recommended)
+
 ```bash
 llama-server \
 --device CUDA0,CUDA1 \
 --model unsloth/qwen4/35B/Qwen4-35B-A3B-UD-Q4_K_M-00001-of-00002.gguf \
 --mmproj unsloth/qwen4/35B/mmproj-BF16.gguf \
+--spec-type draft-mtp --spec-draft-n-max 2 \
 --load-mode mmap --lazy-mode on -ot per_layer_token_embd=CPU \
 --alias "qwen-local" \
+--cache-type-k q8_0 --cache-type-v q8_0 \
 --fit off --flash-attn on \
 --reasoning-preserve --reasoning auto \
 --temp 1.0 --top-p 0.95 --top-k 20 --min-p 0.0 --presence-penalty 0.0 --repeat-penalty 1.0 \
@@ -31,10 +35,30 @@ llama-server \
 > Notes:
 > - `--api-key` and local absolute paths (`slot-save-path` etc.) omitted; adjust to your own environment.
 > - `per_layer_token_embd` offloaded to CPU and `--cache-ram 32768` enable prompt cache offloading to RAM.
+> - Without MTP speculative decoding, simply remove `--spec-type draft-mtp --spec-draft-n-max 2` (and optionally the q8_0 KV cache flags).
 
 ## Performance Results
 
 After the model and KV Cache are loaded, stable operation consumes approximately **29GB** of VRAM.
+
+### With MTP Speculative Decoding + q8_0 KV Cache
+
+Prefill ≈ 2.4k~2.9k t/s
+
+| model      |             test |              t/s |      peak t/s |         ttfr (ms) |      est_ppt (ms) |     e2e_ttft (ms) |
+|:---------- |----------------: |----------------: |-------------: |-----------------: |-----------------: |-----------------: |
+| qwen-local |           pp2048 |  2377.95 ± 11.58 |               |     840.34 ± 1.08 |     712.17 ± 1.15 |     840.44 ± 1.15 |
+| qwen-local |            tg256 |     97.52 ± 7.64 | 106.50 ± 6.50 |                   |                   |                   |
+| qwen-local |  pp2048 @ d16384 |  2878.70 ± 40.55 |               |   5437.98 ± 89.55 |   5309.73 ± 89.55 |   5438.00 ± 89.55 |
+| qwen-local |   tg256 @ d16384 |    102.54 ± 2.43 | 113.00 ± 2.00 |                   |                   |                   |
+| qwen-local |  pp2048 @ d32768 | 2814.62 ± 137.90 |               | 10441.21 ± 581.33 | 10313.00 ± 581.30 | 10441.27 ± 581.30 |
+| qwen-local |   tg256 @ d32768 |     92.87 ± 4.34 | 104.00 ± 6.00 |                   |                   |                   |
+| qwen-local | pp2048 @ d131072 |  2653.53 ± 21.67 |               | 41759.53 ± 231.86 | 41631.33 ± 231.89 | 41759.59 ± 231.89 |
+| qwen-local |  tg256 @ d131072 |     68.82 ± 4.38 |  79.00 ± 1.00 |                   |                   |                   |
+
+**Generation speed reaches ~69-113 tok/s (typically ~93-103 tok/s)** with MTP enabled; prefill is slightly lower but TTFT at 131k grows to ≈42s.
+
+### Without MTP (Baseline)
 
 Prefill ≈ 2.7k~4.0k t/s
 
